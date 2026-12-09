@@ -21,7 +21,7 @@ import {
   withoutRemoteUrlCredentials,
 } from "@t3tools/shared/cloneUrl";
 import { ArrowRightIcon } from "lucide-react";
-import { useId, useState } from "react";
+import { type RefObject, useId, useState } from "react";
 import { T, useGT, Var, plural, part } from "gt-react";
 import { create } from "zustand";
 
@@ -65,6 +65,7 @@ import { Toggle, ToggleGroup } from "./ui/toggle-group";
 interface AddProjectToMachineRequest {
   readonly projectRef: ScopedProjectRef;
   readonly targetEnvironmentId: EnvironmentId | null;
+  readonly returnFocusTo?: RefObject<HTMLElement | null>;
   readonly onReady?: (target: ScopedProjectRef) => void;
 }
 
@@ -166,7 +167,9 @@ function AddProjectToMachineDialog({ request }: { request: AddProjectToMachineRe
   const ignoredFiles = searching ? searchedFiles : allIgnoredFiles;
   const files = ignoredFiles.data?.files ?? [];
   // Keyed by path with the file kept, so picks made under one search survive the next.
-  const [selected, setSelected] = useState<ReadonlyMap<string, ProjectIgnoredFile> | null>(null);
+  const [selected, setSelected] = useState<ReadonlyMap<string, ProjectIgnoredFile> | null>(() =>
+    request.onReady ? new Map() : null,
+  );
   const selectedFiles = selected ?? defaultSelection(allIgnoredFiles.data?.files ?? []);
   const copyable = files.filter((file) => file.byteLength <= COPYABLE_FILE_MAX_BYTES);
   const allCopyableSelected = copyable.every((file) => selectedFiles.has(file.path));
@@ -180,7 +183,7 @@ function AddProjectToMachineDialog({ request }: { request: AddProjectToMachineRe
   const [error, setError] = useState<string | null>(null);
 
   // The project or every target can vanish while the dialog is open. Submitting
-  // before the file list loads would silently skip the default .env copies.
+  // before the file list loads would skip the chance to choose files to copy.
   const unavailable =
     project === null ||
     target === null ||
@@ -278,7 +281,7 @@ function AddProjectToMachineDialog({ request }: { request: AddProjectToMachineRe
         if (!open) close();
       }}
     >
-      <DialogPopup className="sm:max-w-xl">
+      <DialogPopup className="sm:max-w-xl" finalFocus={request.returnFocusTo}>
         <form
           className="flex min-h-0 flex-col"
           onSubmit={(event) => {
