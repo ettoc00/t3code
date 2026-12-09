@@ -62,13 +62,6 @@ function ThreadHandoffDialog({
   const options = targets.data?.options ?? [];
   const chosen = defaultHandoffTarget(options, picked);
   const needsProject = chosen?.projectSelectionRequired === true;
-  const project = useHandoffProject(
-    threadRef,
-    chosen?.environmentId,
-    needsProject,
-    false,
-    chosen?.projectChoices,
-  );
 
   // The move outlasts the dialog: the thread's own notice shows how it goes.
   const move = (projectId?: ProjectId) => {
@@ -93,6 +86,14 @@ function ThreadHandoffDialog({
       );
     });
   };
+  const project = useHandoffProject(
+    threadRef,
+    chosen?.environmentId,
+    needsProject,
+    false,
+    move,
+    chosen?.projectChoices,
+  );
 
   return (
     <Dialog
@@ -172,19 +173,10 @@ function ThreadHandoffDialog({
           </Button>
           <Button
             size="sm"
-            onClick={() => {
-              if (project.clone) project.clone(move);
-              else move(project.projectId);
-            }}
-            disabled={
-              chosen === undefined || (needsProject && !project.projectId && !project.clone)
-            }
+            onClick={() => move(project.projectId)}
+            disabled={chosen === undefined || (needsProject && !project.projectId)}
           >
-            {project.clone
-              ? gt`Add project and move`
-              : chosen === undefined
-                ? gt`Move thread`
-                : gt`Move to ${{ machine: chosen.label }}`}
+            {chosen === undefined ? gt`Move thread` : gt`Move to ${{ machine: chosen.label }}`}
           </Button>
         </DialogFooter>
       </DialogPopup>

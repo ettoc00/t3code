@@ -112,13 +112,6 @@ function PendingHandoffRequest(props: {
   const needsProject =
     suggestedProject === undefined &&
     (toLink !== undefined || chosen?.projectSelectionRequired === true);
-  const project = useHandoffProject(
-    { environmentId: props.environmentId, threadId: item.threadId },
-    target?.environmentId,
-    needsProject,
-    submitting || !canMove,
-    chosen?.projectChoices,
-  );
 
   const answer = async (send: () => ReturnType<typeof start> | ReturnType<typeof cancel>) => {
     if (inFlight.current) return;
@@ -188,6 +181,14 @@ function PendingHandoffRequest(props: {
     if (toLink !== undefined) void linkAndMove(toLink, projectId);
     else if (chosen !== undefined) void answer(() => move(chosen.environmentId, projectId));
   };
+  const project = useHandoffProject(
+    { environmentId: props.environmentId, threadId: item.threadId },
+    target?.environmentId,
+    needsProject,
+    disabled,
+    moveToTarget,
+    chosen?.projectChoices,
+  );
 
   return (
     <section
@@ -250,7 +251,7 @@ function PendingHandoffRequest(props: {
         </div>
       ) : null}
       {project.picker}
-      {needsProject && project.picker === null && project.clone === undefined ? (
+      {needsProject && project.picker === null ? (
         <p className="text-xs text-muted-foreground">
           {chosen?.reason ?? gt`No project is available on this machine.`}
         </p>
@@ -284,23 +285,10 @@ function PendingHandoffRequest(props: {
         <Button
           type="button"
           size="sm"
-          disabled={
-            disabled ||
-            target === undefined ||
-            (needsProject && !project.projectId && !project.clone)
-          }
-          onClick={() => {
-            if (project.clone) project.clone(moveToTarget);
-            else moveToTarget(project.projectId ?? suggestedProject);
-          }}
+          disabled={disabled || target === undefined || (needsProject && !project.projectId)}
+          onClick={() => moveToTarget(project.projectId ?? suggestedProject)}
         >
-          {project.clone ? (
-            gt`Add project and move`
-          ) : toLink === undefined ? (
-            <T>Move</T>
-          ) : (
-            <T>Link and move</T>
-          )}
+          {toLink === undefined ? <T>Move</T> : <T>Link and move</T>}
         </Button>
       </div>
     </section>

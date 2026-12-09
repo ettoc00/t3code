@@ -9691,7 +9691,7 @@
     " yet. Moving the thread links them first, with a code this device creates there. Choose what agents here may do there."
   ],
   "0f07629ec19e8b16": "No project is available on this machine.",
-  "ecda9fcf706022e0": "Add project and move",
+  "5c047664d4a19545": "Clone project…",
   "f857fb59247dda45": "Move this thread to another machine?",
   "1ad453f8658db1fe": "It moves with its conversation and its code, uncommitted changes included. This copy becomes read-only.",
   "6b2743e5e1d65c18": "Only someone who can run agents on this machine can move it or decline.",

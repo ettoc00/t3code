@@ -9802,7 +9802,7 @@
     " än. När tråden flyttas länkas de först, med en kod som den här enheten skapar där. Välj vad agenter här får göra där."
   ],
   "0f07629ec19e8b16": "Det finns inget tillgängligt projekt på den här maskinen.",
-  "ecda9fcf706022e0": "Lägg till projekt och flytta",
+  "5c047664d4a19545": "Klona projekt…",
   "f857fb59247dda45": "Flytta den här tråden till en annan maskin?",
   "1ad453f8658db1fe": "Den flyttas med sin konversation och sin kod, även ändringar som inte har committats. Den här kopian blir skrivskyddad.",
   "6b2743e5e1d65c18": "Bara den som kan köra agenter på den här datorn kan flytta tråden eller avböja.",
