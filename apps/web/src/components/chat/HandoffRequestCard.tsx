@@ -251,7 +251,7 @@ function PendingHandoffRequest(props: {
         </div>
       ) : null}
       {project.picker}
-      {needsProject && project.picker === null ? (
+      {needsProject && project.picker === null && !project.cloneFromFooter ? (
         <p className="text-xs text-muted-foreground">
           {chosen?.reason ?? gt`No project is available on this machine.`}
         </p>
@@ -285,10 +285,22 @@ function PendingHandoffRequest(props: {
         <Button
           type="button"
           size="sm"
-          disabled={disabled || target === undefined || (needsProject && !project.projectId)}
-          onClick={() => moveToTarget(project.projectId ?? suggestedProject)}
+          disabled={
+            disabled ||
+            target === undefined ||
+            (needsProject && !project.projectId && !project.cloneFromFooter)
+          }
+          onClick={
+            project.cloneFromFooter ?? (() => moveToTarget(project.projectId ?? suggestedProject))
+          }
         >
-          {toLink === undefined ? <T>Move</T> : <T>Link and move</T>}
+          {project.cloneFromFooter ? (
+            gt`Add project and move`
+          ) : toLink === undefined ? (
+            <T>Move</T>
+          ) : (
+            <T>Link and move</T>
+          )}
         </Button>
       </div>
     </section>

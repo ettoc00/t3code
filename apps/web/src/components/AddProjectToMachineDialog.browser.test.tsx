@@ -60,7 +60,7 @@ vi.mock(import("../state/entities"), async (original) => {
       project.subscribe(() => listener(project.get()))) as never,
     useProject: (() => useSyncExternalStore(project.subscribe, project.get)) as never,
     useThreadShell: (() => ({ projectId: projectRef.projectId })) as never,
-    useProjects: () => targetProjects,
+    useProjects: () => [targetProject],
   };
 });
 vi.mock(import("../state/environments"), async (original) => ({
@@ -69,7 +69,7 @@ vi.mock(import("../state/environments"), async (original) => ({
     environments: [
       { environmentId: EnvironmentId.make("environment-2") },
       {
-        environmentId: EnvironmentId.make("environment-3"),
+        environmentId: EnvironmentId.make("environment-1"),
         serverConfig: {
           environment: {
             platform: { machine: "linux" },
@@ -163,22 +163,10 @@ const targetProject = {
   scripts: [],
   createdAt: "2026-01-01T00:00:00.000Z",
   updatedAt: "2026-01-01T00:00:00.000Z",
-};
-const targetProjects = [
-  {
-    ...targetProject,
-    id: ProjectId.make("existing"),
-    workspaceRoot: "/checkout/existing",
-    title: "Existing checkout",
-  },
-  {
-    ...targetProject,
-    id: ProjectId.make("scratch"),
-    workspaceRoot: "/scratch",
-    title: "No project",
-    isScratch: true,
-  },
-] satisfies ReturnType<typeof import("../state/entities").useProjects>;
+  id: ProjectId.make("existing"),
+  workspaceRoot: "/checkout/existing",
+  title: "Existing checkout",
+} satisfies ReturnType<typeof import("../state/entities").useProjects>[number];
 const HANDOFF_REQUEST = {
   type: "handoff_request",
   handoffStatus: "pending",
@@ -194,20 +182,21 @@ describe("AddProjectToMachineDialog", () => {
     clone.mockImplementationOnce(() => ready.promise);
     const onReady = vi.fn();
     const targetEnvironmentId = EnvironmentId.make("environment-2");
-    await using screen = await render(<AddProjectToMachineDialogHost />);
+    await using _screen = await render(<AddProjectToMachineDialogHost />);
 
     await act(() => openAddProjectToMachine({ projectRef, targetEnvironmentId, onReady }));
-    await screen.getByRole("textbox", { name: /^Folder on/ }).fill("/checkout");
+    await expect.element(page.getByRole("checkbox", { name: /\.env/ })).not.toBeChecked();
+    await page.getByRole("textbox", { name: /^Folder on/ }).fill("/checkout");
     await userEvent.keyboard("{Enter}");
-    await expect.element(screen.getByRole("button", { name: "Starting…" })).toBeDisabled();
+    await expect.element(page.getByRole("button", { name: "Starting…" })).toBeDisabled();
     expect(onReady).not.toHaveBeenCalled();
     const projectId = ProjectId.make("cloned-project");
     await act(() => ready.resolve(projectId));
-    await expect.element(screen.getByRole("dialog")).not.toBeInTheDocument();
+    await expect.element(page.getByRole("dialog")).not.toBeInTheDocument();
     expect(onReady).toHaveBeenCalledWith(scopeProjectRef(targetEnvironmentId, projectId));
   });
 
-  it.each(targetProjects)("keeps cloning available after selecting $title", async (destination) => {
+  it("keeps cloning available after selecting a checkout", async () => {
     clone.mockClear();
     runCommand.mockClear();
     project.setup({
@@ -228,13 +217,13 @@ describe("AddProjectToMachineDialog", () => {
     const picker = screen.getByRole("combobox", { name: "Choose a project" });
     await picker.click();
     await page
-      .getByRole("option", { name: `${destination.title} · ${destination.workspaceRoot}` })
+      .getByRole("option", { name: `${targetProject.title} · ${targetProject.workspaceRoot}` })
       .click();
     await picker.click();
-    await page.getByRole("option", { name: "Clone project…" }).click();
+    await page.getByRole("option", { name: "Add project and move" }).click();
     await expect.element(page.getByRole("textbox", { name: /^Folder on/ })).toBeVisible();
     await page.getByRole("button", { name: "Cancel", exact: true }).click();
-    await expect.element(picker).toHaveTextContent(destination.title);
+    await expect.element(picker).toHaveTextContent(targetProject.title);
     expect(clone).not.toHaveBeenCalled();
     expect(runCommand).not.toHaveBeenCalled();
 
@@ -245,7 +234,7 @@ describe("AddProjectToMachineDialog", () => {
         threadId: HANDOFF_REQUEST.threadId,
         environmentId: targetId,
         turnItemId: HANDOFF_REQUEST.id,
-        projectId: destination.id,
+        projectId: targetProject.id,
       },
     });
   });
@@ -277,20 +266,21 @@ describe("AddProjectToMachineDialog", () => {
     await screen.getByRole("button", { name: "Continue on another machine…" }).click();
     const picker = page.getByRole("combobox", { name: "Choose a project" });
     try {
+      await expect
+        .element(page.getByRole("button", { name: "Add project and move" }))
+        .toBeEnabled();
       await picker.click();
       await page.getByRole("option", { name: /Existing checkout/ }).click();
       await picker.click();
-      await page.getByRole("option", { name: "Clone project…" }).click();
+      await page.getByRole("option", { name: "Add project and move" }).click();
       await expect.element(page.getByRole("textbox", { name: /^Folder on/ })).toBeVisible();
       await userEvent.keyboard("{Escape}");
       await expect.element(picker).toHaveFocus();
       await expect.element(picker).toHaveTextContent("Existing checkout");
-      await userEvent.keyboard("c");
+      await userEvent.keyboard("a");
       await expect
         .element(page.getByRole("textbox", { name: /^Folder on/ }))
         .not.toBeInTheDocument();
-      await userEvent.keyboard("{Tab}");
-      await expect.element(page.getByRole("button", { name: "Cancel", exact: true })).toHaveFocus();
     } finally {
       await act(() => appAtomRegistry.set(threadHandoffDialogThreadAtom, null));
     }

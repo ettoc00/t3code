@@ -167,7 +167,9 @@ function AddProjectToMachineDialog({ request }: { request: AddProjectToMachineRe
   const ignoredFiles = searching ? searchedFiles : allIgnoredFiles;
   const files = ignoredFiles.data?.files ?? [];
   // Keyed by path with the file kept, so picks made under one search survive the next.
-  const [selected, setSelected] = useState<ReadonlyMap<string, ProjectIgnoredFile> | null>(null);
+  const [selected, setSelected] = useState<ReadonlyMap<string, ProjectIgnoredFile> | null>(() =>
+    request.onReady ? new Map() : null,
+  );
   const selectedFiles = selected ?? defaultSelection(allIgnoredFiles.data?.files ?? []);
   const copyable = files.filter((file) => file.byteLength <= COPYABLE_FILE_MAX_BYTES);
   const allCopyableSelected = copyable.every((file) => selectedFiles.has(file.path));
@@ -181,7 +183,7 @@ function AddProjectToMachineDialog({ request }: { request: AddProjectToMachineRe
   const [error, setError] = useState<string | null>(null);
 
   // The project or every target can vanish while the dialog is open. Submitting
-  // before the file list loads would silently skip the default .env copies.
+  // before the file list loads would skip the chance to choose files to copy.
   const unavailable =
     project === null ||
     target === null ||

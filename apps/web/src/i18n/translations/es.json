@@ -9846,7 +9846,7 @@
     ". Al mover el hilo, primero se vinculan con un código que este dispositivo crea allí. Elige qué pueden hacer allí los agentes de aquí."
   ],
   "0f07629ec19e8b16": "No hay ningún proyecto disponible en esta máquina.",
-  "5c047664d4a19545": "Clonar proyecto…",
+  "ecda9fcf706022e0": "Añadir proyecto y mover",
   "f857fb59247dda45": "¿Mover este hilo a otra máquina?",
   "1ad453f8658db1fe": "Se mueve con su conversación y su código, incluidos los cambios sin confirmar. Esta copia pasa a ser de solo lectura.",
   "6b2743e5e1d65c18": "Solo quien pueda ejecutar agentes en esta máquina puede moverlo o rechazarlo.",

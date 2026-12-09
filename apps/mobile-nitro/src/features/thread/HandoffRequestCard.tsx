@@ -341,7 +341,7 @@ function PendingHandoffRequest(props: {
         <>
           <RequestNote>
             {m(
-              msg`This machine is not linked to ${{ machine: toLink.label }} yet. Moving the thread links them first, with a code this device creates there. Choose what agents here may do there.`,
+              msg`Choose what agents here may do on ${{ machine: toLink.label }}. Moving the thread or setting up a clone links the machines first. The link stays active if you cancel the clone.`,
             )}
           </RequestNote>
           <GroupedSection title={m(msg("What agents here may do there"))}>

@@ -121,7 +121,7 @@ export function useHandoffProject(
       "",
   );
   const clone =
-    needsProject && targetId && mayClone && mayCreate && remoteUrl
+    needsProject && matches.length !== 1 && targetId && mayClone && mayCreate && remoteUrl
       ? () =>
           navigation.push("AddProjectDestination", {
             environmentId: targetId,
@@ -155,7 +155,7 @@ export function useHandoffProject(
           ))}
           {clone ? (
             <Button
-              label={m(msg("Clone project…"))}
+              label={m(prepareClone ? msg("Link and set up clone…") : msg("Add project and move"))}
               tone="text"
               disabled={disabled}
               onPress={() => {

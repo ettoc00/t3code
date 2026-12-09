@@ -173,10 +173,17 @@ function ThreadHandoffDialog({
           </Button>
           <Button
             size="sm"
-            onClick={() => move(project.projectId)}
-            disabled={chosen === undefined || (needsProject && !project.projectId)}
+            onClick={project.cloneFromFooter ?? (() => move(project.projectId))}
+            disabled={
+              chosen === undefined ||
+              (needsProject && !project.projectId && !project.cloneFromFooter)
+            }
           >
-            {chosen === undefined ? gt`Move thread` : gt`Move to ${{ machine: chosen.label }}`}
+            {project.cloneFromFooter
+              ? gt`Add project and move`
+              : chosen === undefined
+                ? gt`Move thread`
+                : gt`Move to ${{ machine: chosen.label }}`}
           </Button>
         </DialogFooter>
       </DialogPopup>

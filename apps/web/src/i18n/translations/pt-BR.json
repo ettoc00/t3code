@@ -9886,7 +9886,7 @@
     ". Ao mover a conversa, elas são vinculadas primeiro, com um código que este dispositivo cria lá. Escolha o que os agentes daqui podem fazer lá."
   ],
   "0f07629ec19e8b16": "Não há projetos disponíveis nesta máquina.",
-  "5c047664d4a19545": "Clonar projeto…",
+  "ecda9fcf706022e0": "Adicionar projeto e mover",
   "f857fb59247dda45": "Mover esta conversa para outra máquina?",
   "1ad453f8658db1fe": "Ela se move com a conversa e o código, incluindo alterações sem commit. Esta cópia passa a ser somente leitura.",
   "6b2743e5e1d65c18": "Somente quem pode executar agentes nesta máquina pode mover a conversa ou recusar.",

@@ -67,7 +67,7 @@ export function useHandoffProject(
       "",
   );
   const clone =
-    needsProject && targetId && mayClone && mayCreate && remoteUrl
+    needsProject && matches.length !== 1 && targetId && mayClone && mayCreate && remoteUrl
       ? () =>
           navigation.dispatch(
             StackActions.push("AddProjectDestination", {
@@ -101,7 +101,7 @@ export function useHandoffProject(
           {clone ? (
             <View className={candidates.length > 0 ? "border-t border-border-subtle" : undefined}>
               <Button
-                label={gt`Clone project…`}
+                label={prepareClone ? gt`Link and set up clone…` : gt`Add project and move`}
                 tone="text"
                 disabled={disabled}
                 onPress={() => {

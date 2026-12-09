@@ -5,7 +5,7 @@ import type {
   ThreadHandoffProjectChoice,
 } from "@t3tools/contracts";
 import { useGT } from "gt-react";
-import { useRef, useState } from "react";
+import { type RefObject, useRef, useState } from "react";
 
 import { useAddProjectTargets } from "~/hooks/useAddProjectTargets";
 import { useLogicalProjectEnvironments } from "~/hooks/useLogicalProjectEnvironments";
@@ -59,25 +59,32 @@ export function useHandoffProject(
 
   const canClone =
     needsProject &&
+    matches.length !== 1 &&
     source !== null &&
     targetId !== undefined &&
     cloneTargets.some((target) => target.environmentId === targetId);
+  const clone = canClone
+    ? (returnFocusTo?: RefObject<HTMLButtonElement | null>) =>
+        openAddProjectToMachine({
+          projectRef: { projectId: source.id, environmentId: source.environmentId },
+          targetEnvironmentId: targetId,
+          ...(returnFocusTo ? { returnFocusTo } : {}),
+          onReady: (target) => onCloneReady(target.projectId),
+        })
+    : undefined;
+  const cloneInPicker = project === undefined ? undefined : clone;
 
   return {
     projectId: project?.id,
+    cloneFromFooter: project === undefined && clone ? () => clone() : undefined,
     picker:
-      candidates.length > 0 || canClone ? (
+      candidates.length > 0 ? (
         <Select
           value={project ? `project:${project.id}` : null}
           disabled={disabled}
           onValueChange={(value, details) => {
-            if (value === "clone" && canClone && details.reason === "item-press") {
-              openAddProjectToMachine({
-                projectRef: { projectId: source.id, environmentId: source.environmentId },
-                targetEnvironmentId: targetId,
-                returnFocusTo: pickerRef,
-                onReady: (target) => onCloneReady(target.projectId),
-              });
+            if (value === "clone" && details.reason === "item-press") {
+              cloneInPicker?.(pickerRef);
               return;
             }
             const candidate = candidates.find(({ id }) => value === `project:${id}`);
@@ -95,8 +102,12 @@ export function useHandoffProject(
                 {candidate.title} · {candidate.workspaceRoot}
               </SelectItem>
             ))}
-            {candidates.length > 0 && canClone ? <SelectSeparator /> : null}
-            {canClone ? <SelectItem value="clone">{gt`Clone project…`}</SelectItem> : null}
+            {cloneInPicker ? (
+              <>
+                <SelectSeparator />
+                <SelectItem value="clone">{gt`Add project and move`}</SelectItem>
+              </>
+            ) : null}
           </SelectPopup>
         </Select>
       ) : null,
